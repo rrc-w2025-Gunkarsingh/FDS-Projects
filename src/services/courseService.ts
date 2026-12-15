@@ -1,4 +1,3 @@
-
 import type { Course } from "../types/course";
 import { courseRepository } from "../repositories/courseRepository";
 

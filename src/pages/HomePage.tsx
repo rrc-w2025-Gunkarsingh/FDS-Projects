@@ -1,3 +1,4 @@
+import CourseSummary from "../components/CourseSummary";
 import StudyOverview from "../components/study-overview/StudyOverview";
 
 import { useAssignments } from "../hooks/useAssignments";
@@ -18,7 +19,9 @@ export default function HomePage() {
 
   return (
     <main>
+      <h1>My Study Dashboard</h1>
       <StudyOverview />
+      <CourseSummary />
 
       <section>
         <h2>Assignment Summary</h2>

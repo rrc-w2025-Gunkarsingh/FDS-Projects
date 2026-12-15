@@ -1,4 +1,3 @@
-
 import { useCallback, useEffect, useState } from "react";
 import { useAuth } from "@clerk/react";
 import type { Course } from "../types/course";

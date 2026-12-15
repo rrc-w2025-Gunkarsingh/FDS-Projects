@@ -1,4 +1,3 @@
-
 import type { Course } from "../types/course";
 
 const API_URL = "http://localhost:5000/api/courses";
