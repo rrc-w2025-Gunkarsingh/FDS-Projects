@@ -1,43 +1,65 @@
 # Study Planner
 
-Study Planner is a full-stack web application that helps students manage their courses, assignments, and study goals. Users can create an account and manage their personal assignments.
+Study Planner is a full-stack web application that helps
+students organize their courses, assignments, and academic
+goals.
 
-## Technologies Used
+## Technologies
 
 - React
 - TypeScript
 - Vite
-- Express
-- Prisma
-- SQLite
-- Clerk
 - Node.js
+- Express
+- Prisma ORM
+- SQLite
+- Clerk Authentication
+
+## Features
+
+- Course management
+- Assignment management
+- User registration and login
+- Secure session-based authentication
+- Personalized course records
+- Guest access to public pages
+- Database persistence
+- Backend request validation
 
 ## Local Setup
 
-### 1. Install Dependencies
+### 1. Prerequisites
 
-Run the following command in the project root:
+- Node.js and npm
+- Git
+- A Clerk account and application
+
+### 2. Install Dependencies
+
+From the root project directory:
 
 ```bash
 npm install
 ```
 
-### 2. Frontend Environment Variables
+Install the backend dependencies:
 
-Create a `.env.local` file in the project root.
+```bash
+cd backend
+npm install
+```
 
-Add the following variable:
+### 3. Frontend Environment Variables
+
+Create a `.env` file in the root project directory.
 
 ```env
 VITE_CLERK_PUBLISHABLE_KEY=your_publishable_key
 ```
 
-### 3. Backend Environment Variables
+### 4. Backend Environment Variables
 
-Create a `.env` file inside the `backend` folder.
-
-Add the following variables:
+Create a `.env` file inside the backend directory.
 
 ```env
 DATABASE_URL="file:./dev.db"
@@ -45,70 +67,119 @@ CLERK_PUBLISHABLE_KEY=your_publishable_key
 CLERK_SECRET_KEY=your_secret_key
 ```
 
-The Clerk keys can be found in the Clerk Dashboard. Both the frontend and backend must use the same Clerk application.
+The Clerk keys can be obtained from the Clerk Dashboard.
+Both the frontend and backend must use the same Clerk
+application.
 
-Do not commit environment files or secret keys to GitHub.
+Environment files and secret keys must not be committed
+to GitHub.
 
-### 4. Database Setup
+### 5. Database Setup
 
-Open a terminal and run:
+From the backend directory, run:
 
 ```bash
-cd backend
-npx prisma migrate deploy
+npx prisma migrate dev
 npx prisma generate
 ```
 
-### 5. Start the Backend
+These commands apply the database migrations and generate
+the Prisma client.
 
-Inside the backend folder, run:
+### 6. Start the Backend
 
-```bash
-npx tsx --env-file=.env src/server.ts
-```
-
-Backend URL:
-
-http://localhost:5000
-
-### 6. Start the Frontend
-
-Open another terminal in the project root and run:
+From the backend directory:
 
 ```bash
 npm run dev
 ```
 
-Frontend URL:
+The backend runs at:
+
+http://localhost:5000
+
+### 7. Start the Frontend
+
+Open a separate terminal in the root project directory:
+
+```bash
+npm run dev
+```
+
+The frontend runs at:
 
 http://localhost:5173
 
-## Application Features
+## Authentication
 
-- View courses and study goals.
-- Register for an account.
-- Sign in and sign out using Clerk.
-- Add, edit and delete personal assignments.
-- Mark assignments as completed or pending.
-- Save assignments in the SQLite database.
-- Protect assignment API routes using authentication.
-- Store assignments using the logged-in user's ID.
+Clerk provides user registration, login, logout, and
+session management.
 
-## Sprint 5 Contributions
+The frontend sends a session token with authenticated
+course API requests. The backend verifies the token
+using Clerk middleware.
+
+Authenticated Clerk users are associated with application
+users stored in the SQLite database.
+
+## Course Management
+
+Authenticated users can:
+
+- Add courses
+- View their personal courses
+- Update their courses
+- Delete their courses
+
+Course queries are restricted to the authenticated user's
+application user ID.
+
+Different users can register the same course code without
+sharing or accessing each other's course records.
+
+Guests can access public pages but must sign in to manage
+personal courses.
+
+## Course API Endpoints
+
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | /api/courses | Get personal courses |
+| GET | /api/courses/:id | Get a specific course |
+| POST | /api/courses | Create a course |
+| PUT | /api/courses/:id | Update a course |
+| DELETE | /api/courses/:id | Delete a course |
+
+All course endpoints require authentication.
+
+## Database Migrations
+
+Prisma migrations are used to manage database schema
+changes and maintain migration history.
+
+Sprint 5 introduces application users, Clerk user IDs,
+and course ownership relationships.
+
+Existing courses without an assigned owner are preserved
+but are not displayed in authenticated users' course lists.
+
+## Security
+
+- Clerk session token verification
+- User-specific database queries
+- Protected course API endpoints
+- Backend input validation
+- Environment-based secret management
+- User ownership checks for course updates and deletions## Sprint 5 Contributions
 
 ### Gunkar Singh
 
-- Installed Clerk frontend and backend packages.
-- Added login, registration and logout.
-- Configured Clerk middleware.
-- Added user ID to the assignment database.
+- Installed Clerk authentication packages.
+- Worked on user registration, login and logout.
+- Added user ownership to assignments.
 - Created the Prisma database migration.
-- Protected assignment API routes.
-- Added session tokens to frontend API requests.
-- Implemented user-specific assignments.
-- Added local setup instructions.
+- Protected assignment API endpoints.
+- Added session tokens to assignment API requests.
+- Implemented personal assignments.
 - Tested frontend and backend builds.
-
-## Testing
-
-The frontend and backend builds were completed successfully. Login, logout, adding assignments, editing assignments, marking assignments as completed and saving assignments were tested.
+- Added local setup documentation.

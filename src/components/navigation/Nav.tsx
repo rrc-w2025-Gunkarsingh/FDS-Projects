@@ -1,12 +1,15 @@
+
 import { NavLink } from "react-router-dom";
 import {
-  Show,
+  useAuth,
   SignInButton,
   SignUpButton,
   UserButton,
 } from "@clerk/react";
 
 function Nav() {
+  const { isSignedIn, isLoaded } = useAuth();
+
   return (
     <nav>
       <NavLink to="/">Home</NavLink>
@@ -18,14 +21,23 @@ function Nav() {
       <NavLink to="/goals">Goals</NavLink>
       {" | "}
 
-      <Show when="signed-out">
-        <SignInButton mode="modal" />
-        <SignUpButton mode="modal" />
-      </Show>
+      {isLoaded && (
+        isSignedIn ? (
+          <UserButton />
+        ) : (
+          <>
+            <SignInButton mode="modal">
+              <button>Sign In</button>
+            </SignInButton>
 
-      <Show when="signed-in">
-        <UserButton />
-      </Show>
+            {" "}
+
+            <SignUpButton mode="modal">
+              <button>Sign Up</button>
+            </SignUpButton>
+          </>
+        )
+      )}
     </nav>
   );
 }

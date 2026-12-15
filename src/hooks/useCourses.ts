@@ -1,19 +1,45 @@
-import { useEffect, useState } from "react";
+
+import { useCallback, useEffect, useState } from "react";
+import { useAuth } from "@clerk/react";
 import type { Course } from "../types/course";
 import { courseService } from "../services/courseService";
 
 export function useCourses() {
+  const { getToken, isSignedIn, isLoaded, userId } = useAuth();
+
   const [courses, setCourses] = useState<Course[]>([]);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
 
+  // Retrieve the authenticated session token
+  const requireToken = useCallback(async () => {
+    const token = await getToken();
+
+    if (!token) {
+      throw new Error("Please sign in to manage courses");
+    }
+
+    return token;
+  }, [getToken]);
+
   // Load courses from the backend
-  const loadCourses = async () => {
+  const loadCourses = useCallback(async () => {
+    if (!isLoaded) return;
+
+    if (!isSignedIn) {
+      setCourses([]);
+      setError("");
+      setLoading(false);
+      return;
+    }
+
     try {
       setLoading(true);
       setError("");
 
-      const data = await courseService.getAllCourses();
+      const token = await requireToken();
+      const data = await courseService.getAllCourses(token);
+
       setCourses(data);
     } catch (err) {
       setError(
@@ -22,19 +48,22 @@ export function useCourses() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [isLoaded, isSignedIn, requireToken]);
 
-  // Load courses when the component opens
+  // Reload courses when authentication changes
   useEffect(() => {
+    setCourses([]);
     void loadCourses();
-  }, []);
+  }, [loadCourses, userId]);
 
   // Add a course
   const addCourse = async (code: string, name: string) => {
     try {
       setError("");
 
-      await courseService.addCourse(code, name);
+      const token = await requireToken();
+
+      await courseService.addCourse(code, name, token);
       await loadCourses();
 
       return true;
@@ -51,7 +80,9 @@ export function useCourses() {
     try {
       setError("");
 
-      await courseService.deleteCourse(id);
+      const token = await requireToken();
+
+      await courseService.deleteCourse(id, token);
       await loadCourses();
 
       return true;
@@ -72,7 +103,9 @@ export function useCourses() {
     try {
       setError("");
 
-      await courseService.updateCourse(id, code, name);
+      const token = await requireToken();
+
+      await courseService.updateCourse(id, code, name, token);
       await loadCourses();
 
       return true;
@@ -84,7 +117,7 @@ export function useCourses() {
     }
   };
 
-  // Return the values that components can use
+  // Return values that components can use
   return {
     courses,
     error,
@@ -93,5 +126,7 @@ export function useCourses() {
     addCourse,
     removeCourse,
     updateCourse,
+    isSignedIn,
+    isLoaded,
   };
 }

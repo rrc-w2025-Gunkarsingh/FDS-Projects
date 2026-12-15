@@ -1,7 +1,8 @@
+
 import "dotenv/config";
-import { clerkMiddleware } from "@clerk/express"; 
 import express from "express";
 import cors from "cors";
+import { clerkMiddleware } from "@clerk/express";
 import courseRoutes from "./routes/courseRoutes.js";
 import assignmentRoutes from "./routes/assignmentRoutes";
 
@@ -17,7 +18,16 @@ app.use(
 
 // Allow JSON data
 app.use(express.json());
-app.use(clerkMiddleware());
+
+// Clerk authentication middleware
+app.use(
+  clerkMiddleware({
+    publishableKey: process.env.CLERK_PUBLISHABLE_KEY,
+    secretKey: process.env.CLERK_SECRET_KEY,
+    authorizedParties: ["http://localhost:5173"],
+    debug: false,
+  })
+);
 
 // Test backend connection
 app.get("/api/health", (_req, res) => {
