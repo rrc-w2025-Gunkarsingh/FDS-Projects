@@ -1,37 +1,36 @@
 import { prisma } from "../lib/prisma";
 
 export const assignmentService = {
-  // Get all assignments
-  getAllAssignments: async () => {
+  getAllAssignments: async (userId: string) => {
     return await prisma.assignment.findMany({
+      where: { userId },
       orderBy: {
         dueDate: "asc",
       },
     });
   },
 
-  // Get one assignment by ID
-  getAssignmentById: async (id: number) => {
+  getAssignmentById: async (id: number, userId: string) => {
     return await prisma.assignment.findUnique({
-      where: { id },
+      where: { id, userId },
     });
   },
 
-  // Create a new assignment
   createAssignment: async (data: {
     title: string;
     course: string;
     dueDate: Date;
     completed?: boolean;
+    userId: string;
   }) => {
     return await prisma.assignment.create({
       data,
     });
   },
 
-  // Update an existing assignment
   updateAssignment: async (
     id: number,
+    userId: string,
     data: {
       title?: string;
       course?: string;
@@ -40,15 +39,14 @@ export const assignmentService = {
     }
   ) => {
     return await prisma.assignment.update({
-      where: { id },
+      where: { id, userId },
       data,
     });
   },
 
-  // Delete an assignment
-  deleteAssignment: async (id: number) => {
+  deleteAssignment: async (id: number, userId: string) => {
     return await prisma.assignment.delete({
-      where: { id },
+      where: { id, userId },
     });
   },
 };

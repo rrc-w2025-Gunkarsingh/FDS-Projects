@@ -1,5 +1,16 @@
 import type { Request, Response } from "express";
+import { getAuth } from "@clerk/express";
 import { assignmentService } from "../services/assignmentService";
+
+const getUserId = (req: Request): string => {
+  const { userId } = getAuth(req);
+
+  if (!userId) {
+    throw new Error("Unauthorized");
+  }
+
+  return userId;
+};
 
 const getId = (value: string | string[] | undefined): number => {
   const id = Number(value);
@@ -14,6 +25,10 @@ const getId = (value: string | string[] | undefined): number => {
 const handleError = (error: unknown, res: Response) => {
   const err = error as { code?: string; message?: string };
 
+  if (err.message === "Unauthorized") {
+    return res.status(401).json({ error: "Unauthorized" });
+  }
+
   if (err.code === "P2025") {
     return res.status(404).json({ error: "Assignment not found" });
   }
@@ -27,21 +42,21 @@ const handleError = (error: unknown, res: Response) => {
 };
 
 export const assignmentController = {
-  // GET /api/assignments
-  getAllAssignments: async (_req: Request, res: Response) => {
+  getAllAssignments: async (req: Request, res: Response) => {
     try {
-      const assignments = await assignmentService.getAllAssignments();
+      const userId = getUserId(req);
+      const assignments = await assignmentService.getAllAssignments(userId);
       return res.status(200).json(assignments);
     } catch (error) {
       return handleError(error, res);
     }
   },
 
-  // GET /api/assignments/:id
   getAssignmentById: async (req: Request, res: Response) => {
     try {
+      const userId = getUserId(req);
       const id = getId(req.params.id);
-      const assignment = await assignmentService.getAssignmentById(id);
+      const assignment = await assignmentService.getAssignmentById(id, userId);
 
       if (!assignment) {
         return res.status(404).json({ error: "Assignment not found" });
@@ -53,9 +68,9 @@ export const assignmentController = {
     }
   },
 
-  // POST /api/assignments
   createAssignment: async (req: Request, res: Response) => {
     try {
+      const userId = getUserId(req);
       const { title, course, dueDate, completed } = req.body;
 
       const assignment = await assignmentService.createAssignment({
@@ -63,6 +78,7 @@ export const assignmentController = {
         course,
         dueDate: new Date(dueDate),
         completed: completed ?? false,
+        userId,
       });
 
       return res.status(201).json(assignment);
@@ -71,13 +87,13 @@ export const assignmentController = {
     }
   },
 
-  // PUT /api/assignments/:id
   updateAssignment: async (req: Request, res: Response) => {
     try {
+      const userId = getUserId(req);
       const id = getId(req.params.id);
       const { title, course, dueDate, completed } = req.body;
 
-      const assignment = await assignmentService.updateAssignment(id, {
+      const assignment = await assignmentService.updateAssignment(id, userId, {
         ...(title !== undefined && { title }),
         ...(course !== undefined && { course }),
         ...(dueDate !== undefined && { dueDate: new Date(dueDate) }),
@@ -90,11 +106,12 @@ export const assignmentController = {
     }
   },
 
-  // DELETE /api/assignments/:id
   deleteAssignment: async (req: Request, res: Response) => {
     try {
+      const userId = getUserId(req);
       const id = getId(req.params.id);
-      await assignmentService.deleteAssignment(id);
+
+      await assignmentService.deleteAssignment(id, userId);
 
       return res.status(204).send();
     } catch (error) {
