@@ -170,4 +170,16 @@ but are not displayed in authenticated users' course lists.
 - Protected course API endpoints
 - Backend input validation
 - Environment-based secret management
-- User ownership checks for course updates and deletions
+- User ownership checks for course updates and deletions## Sprint 5 Contributions
+
+### Gunkar Singh
+
+- Installed Clerk authentication packages.
+- Worked on user registration, login and logout.
+- Added user ownership to assignments.
+- Created the Prisma database migration.
+- Protected assignment API endpoints.
+- Added session tokens to assignment API requests.
+- Implemented personal assignments.
+- Tested frontend and backend builds.
+- Added local setup documentation.

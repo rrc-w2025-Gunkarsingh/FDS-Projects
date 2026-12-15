@@ -29,4 +29,7 @@ model Assignment {
   course    String
   dueDate   DateTime
   completed Boolean  @default(false)
+  userId    String?
+
+  @@index([userId])
 }

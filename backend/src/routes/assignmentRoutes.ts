@@ -1,4 +1,5 @@
 import { Router } from "express";
+import { getAuth } from "@clerk/express";
 import { assignmentController } from "../controllers/assignmentController";
 import {
   createAssignmentSchema,
@@ -7,6 +8,16 @@ import {
 import { validate } from "../middleware/validate";
 
 const router = Router();
+router.use((req, res, next) => {
+  const { userId } = getAuth(req);
+
+  if (!userId) {
+    res.status(401).json({ error: "Unauthorized" });
+    return;
+  }
+
+  next();
+});
 
 // Get all assignments
 router.get("/", assignmentController.getAllAssignments);

@@ -1,8 +1,30 @@
 import { useState } from "react";
+import { useAuth, SignInButton } from "@clerk/react";
 import type { FormEvent } from "react";
 import { useAssignments } from "../hooks/useAssignments";
 
 function AssignmentsPage() {
+  const { isLoaded, isSignedIn, sessionId } = useAuth();
+
+  if (!isLoaded) {
+    return <p>Loading...</p>;
+  }
+
+  if (!isSignedIn) {
+    return (
+      <main>
+        <h1>Assignments</h1>
+        <p>Please sign in to manage your assignments.</p>
+        <SignInButton mode="modal" />
+      </main>
+    );
+  }
+
+  return <PersonalAssignments key={sessionId} />;
+}
+
+function PersonalAssignments() {
+  
   const {
     assignments,
     loading,

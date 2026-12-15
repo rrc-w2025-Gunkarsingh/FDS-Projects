@@ -9,31 +9,42 @@ async function handleResponse(response: Response) {
   }
 }
 
-// Repository handles communication with the backend API
+function getHeaders(token: string) {
+  return {
+    "Content-Type": "application/json",
+    Authorization: `Bearer ${token}`,
+  };
+}
+
 export const assignmentRepository = {
-  // Get all assignments
-  getAllAssignments: async (): Promise<Assignment[]> => {
-    const response = await fetch(API_URL);
+  getAllAssignments: async (token: string): Promise<Assignment[]> => {
+    const response = await fetch(API_URL, {
+      headers: getHeaders(token),
+    });
+
     await handleResponse(response);
     return response.json();
   },
 
-  // Get one assignment
-  getAssignmentById: async (id: number): Promise<Assignment> => {
-    const response = await fetch(`${API_URL}/${id}`);
+  getAssignmentById: async (
+    id: number,
+    token: string
+  ): Promise<Assignment> => {
+    const response = await fetch(`${API_URL}/${id}`, {
+      headers: getHeaders(token),
+    });
+
     await handleResponse(response);
     return response.json();
   },
 
-  // Add an assignment
   addAssignment: async (
-    assignment: Omit<Assignment, "id">
+    assignment: Omit<Assignment, "id">,
+    token: string
   ): Promise<Assignment> => {
     const response = await fetch(API_URL, {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
+      headers: getHeaders(token),
       body: JSON.stringify(assignment),
     });
 
@@ -41,16 +52,14 @@ export const assignmentRepository = {
     return response.json();
   },
 
-  // Update an assignment
   updateAssignment: async (
     id: number,
-    changes: Partial<Omit<Assignment, "id">>
+    changes: Partial<Omit<Assignment, "id">>,
+    token: string
   ): Promise<Assignment> => {
     const response = await fetch(`${API_URL}/${id}`, {
       method: "PUT",
-      headers: {
-        "Content-Type": "application/json",
-      },
+      headers: getHeaders(token),
       body: JSON.stringify(changes),
     });
 
@@ -58,10 +67,13 @@ export const assignmentRepository = {
     return response.json();
   },
 
-  // Delete an assignment
-  deleteAssignment: async (id: number): Promise<void> => {
+  deleteAssignment: async (
+    id: number,
+    token: string
+  ): Promise<void> => {
     const response = await fetch(`${API_URL}/${id}`, {
       method: "DELETE",
+      headers: getHeaders(token),
     });
 
     await handleResponse(response);

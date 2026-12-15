@@ -1,19 +1,42 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
+import { useAuth } from "@clerk/react";
 import type { Assignment } from "../types/assignment";
 import { assignmentService } from "../services/assignmentService";
 
 export function useAssignments() {
+  const { getToken, isLoaded, isSignedIn, sessionId } = useAuth();
+
   const [assignments, setAssignments] = useState<Assignment[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  // Load assignments from the backend
-  const loadAssignments = async () => {
+  const requireToken = useCallback(async () => {
+    const token = await getToken();
+
+    if (!token) {
+      throw new Error("Please sign in first");
+    }
+
+    return token;
+  }, [getToken]);
+
+  const loadAssignments = useCallback(async () => {
+    if (!isLoaded) return;
+
+    if (!isSignedIn) {
+      setAssignments([]);
+      setError("");
+      setLoading(false);
+      return;
+    }
+
     try {
       setLoading(true);
       setError("");
 
-      const data = await assignmentService.getAllAssignments();
+      const token = await requireToken();
+      const data = await assignmentService.getAllAssignments(token);
+
       setAssignments(data);
     } catch (err) {
       setError(
@@ -22,13 +45,13 @@ export function useAssignments() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [isLoaded, isSignedIn, requireToken]);
 
   useEffect(() => {
+    setAssignments([]);
     void loadAssignments();
-  }, []);
+  }, [loadAssignments, sessionId]);
 
-  // Add a new assignment
   const addAssignment = async (
     title: string,
     course: string,
@@ -37,9 +60,16 @@ export function useAssignments() {
     try {
       setError("");
 
-      await assignmentService.addAssignment(title, course, dueDate);
-      await loadAssignments();
+      const token = await requireToken();
 
+      await assignmentService.addAssignment(
+        title,
+        course,
+        dueDate,
+        token
+      );
+
+      await loadAssignments();
       return true;
     } catch (err) {
       setError(
@@ -49,7 +79,6 @@ export function useAssignments() {
     }
   };
 
-  // Update an assignment
   const updateAssignment = async (
     id: number,
     changes: Partial<Omit<Assignment, "id">>
@@ -57,7 +86,9 @@ export function useAssignments() {
     try {
       setError("");
 
-      await assignmentService.updateAssignment(id, changes);
+      const token = await requireToken();
+
+      await assignmentService.updateAssignment(id, changes, token);
       await loadAssignments();
 
       return true;
@@ -69,7 +100,6 @@ export function useAssignments() {
     }
   };
 
-  // Mark an assignment complete or incomplete
   const toggleAssignment = async (
     id: number,
     completed: boolean
@@ -77,7 +107,9 @@ export function useAssignments() {
     try {
       setError("");
 
-      await assignmentService.toggleAssignment(id, completed);
+      const token = await requireToken();
+
+      await assignmentService.toggleAssignment(id, completed, token);
       await loadAssignments();
 
       return true;
@@ -89,12 +121,13 @@ export function useAssignments() {
     }
   };
 
-  // Delete an assignment
   const removeAssignment = async (id: number): Promise<boolean> => {
     try {
       setError("");
 
-      await assignmentService.deleteAssignment(id);
+      const token = await requireToken();
+
+      await assignmentService.deleteAssignment(id, token);
       await loadAssignments();
 
       return true;
@@ -107,7 +140,7 @@ export function useAssignments() {
   };
 
   return {
-    assignments,
+    assignments: isSignedIn ? assignments : [],
     loading,
     error,
     loadAssignments,
