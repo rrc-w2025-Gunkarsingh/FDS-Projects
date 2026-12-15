@@ -1,3 +1,5 @@
+import "dotenv/config";
+import { clerkMiddleware } from "@clerk/express"; 
 import express from "express";
 import cors from "cors";
 import courseRoutes from "./routes/courseRoutes.js";
@@ -15,6 +17,7 @@ app.use(
 
 // Allow JSON data
 app.use(express.json());
+app.use(clerkMiddleware());
 
 // Test backend connection
 app.get("/api/health", (_req, res) => {
