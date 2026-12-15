@@ -8,7 +8,25 @@ datasource db {
 }
 
 model Course {
-  id   Int    @id @default(autoincrement())
-  code String @unique
-  name String
+  id     Int    @id @default(autoincrement())
+  code   String
+  name   String
+  userId Int?
+  user   User?  @relation(fields: [userId], references: [id])
+
+  @@unique([userId, code])
+}
+
+model User {
+  id      Int      @id @default(autoincrement())
+  clerkId String   @unique
+  courses Course[]
+}
+
+model Assignment {
+  id        Int      @id @default(autoincrement())
+  title     String
+  course    String
+  dueDate   DateTime
+  completed Boolean  @default(false)
 }

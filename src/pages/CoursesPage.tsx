@@ -1,8 +1,42 @@
+
 import { useState } from "react";
 import type { FormEvent } from "react";
+import { useAuth, SignInButton, SignUpButton } from "@clerk/react";
 import { useCourses } from "../hooks/useCourses";
 
+// Check authentication before displaying personal courses
 function CoursesPage() {
+  const { isLoaded, isSignedIn, userId } = useAuth();
+
+  if (!isLoaded) {
+    return <p>Loading...</p>;
+  }
+
+  if (!isSignedIn) {
+    return (
+      <main>
+        <h1>Courses</h1>
+
+        <p>Please sign in to view and manage your personal courses.</p>
+
+        <SignInButton mode="modal">
+          <button>Sign In</button>
+        </SignInButton>
+
+        {" "}
+
+        <SignUpButton mode="modal">
+          <button>Sign Up</button>
+        </SignUpButton>
+      </main>
+    );
+  }
+
+  return <PersonalCourses key={userId} />;
+}
+
+// Display courses belonging to the authenticated user
+function PersonalCourses() {
   const {
     courses,
     error,
@@ -27,14 +61,12 @@ function CoursesPage() {
       let success = false;
 
       if (editingCourseId !== null) {
-        // Update an existing course
         success = await updateCourse(
           editingCourseId,
           courseCode,
           courseName
         );
       } else {
-        // Add a new course
         success = await addCourse(courseCode, courseName);
       }
 
@@ -82,7 +114,7 @@ function CoursesPage() {
   return (
     <main>
       <h1>Courses</h1>
-      <p>Add and manage your current courses.</p>
+      <p>Add and manage your personal courses.</p>
 
       <section>
         <h2>
@@ -152,7 +184,6 @@ function CoursesPage() {
                 <h3>{course.code}</h3>
                 <p>{course.name}</p>
 
-                {/* Edit Course Button */}
                 <button
                   type="button"
                   onClick={() =>
@@ -169,7 +200,6 @@ function CoursesPage() {
 
                 {" "}
 
-                {/* Remove Course Button */}
                 <button
                   type="button"
                   onClick={() => void handleRemoveCourse(course.id)}
