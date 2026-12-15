@@ -1,21 +1,38 @@
+
 import type { Request, Response } from "express";
+import { getAuth } from "@clerk/express";
 import * as courseService from "../services/courseService.js";
 
-// Get all courses
-export const getAllCourses = async (_req: Request, res: Response) => {
+// Get all courses belonging to the authenticated user
+export const getAllCourses = async (req: Request, res: Response) => {
   try {
-    const courses = await courseService.getAllCourses();
+    const { userId } = getAuth(req);
+
+    if (!userId) {
+      res.status(401).json({ error: "Unauthorized" });
+      return;
+    }
+
+    const courses = await courseService.getAllCourses(userId);
     res.json(courses);
-  } catch {
+  } catch (error) {
+    console.error("Error loading courses:", error);
     res.status(500).json({ error: "Could not load courses" });
   }
 };
 
-// Get one course
+// Get one course belonging to the authenticated user
 export const getCourseById = async (req: Request, res: Response) => {
   try {
+    const { userId } = getAuth(req);
+
+    if (!userId) {
+      res.status(401).json({ error: "Unauthorized" });
+      return;
+    }
+
     const id = Number(req.params.id);
-    const course = await courseService.getCourseById(id);
+    const course = await courseService.getCourseById(id, userId);
 
     if (!course) {
       res.status(404).json({ error: "Course not found" });
@@ -28,15 +45,21 @@ export const getCourseById = async (req: Request, res: Response) => {
   }
 };
 
-// Add a course
+// Add a course for the authenticated user
 export const addCourse = async (req: Request, res: Response) => {
   try {
+    const { userId } = getAuth(req);
+
+    if (!userId) {
+      res.status(401).json({ error: "Unauthorized" });
+      return;
+    }
+
     const { code, name } = req.body;
-    const course = await courseService.addCourse(code, name);
+    const course = await courseService.addCourse(code, name, userId);
 
     res.status(201).json(course);
   } catch (error: unknown) {
-    // Prisma P2002 means a unique value already exists
     if (
       error !== null &&
       typeof error === "object" &&
@@ -53,13 +76,26 @@ export const addCourse = async (req: Request, res: Response) => {
   }
 };
 
-// Update a course
+// Update a course belonging to the authenticated user
 export const updateCourse = async (req: Request, res: Response) => {
   try {
+    const { userId } = getAuth(req);
+
+    if (!userId) {
+      res.status(401).json({ error: "Unauthorized" });
+      return;
+    }
+
     const id = Number(req.params.id);
     const { code, name } = req.body;
 
-    const course = await courseService.updateCourse(id, code, name);
+    const course = await courseService.updateCourse(
+      id,
+      code,
+      name,
+      userId
+    );
+
     res.json(course);
   } catch (error: unknown) {
     if (
@@ -67,7 +103,6 @@ export const updateCourse = async (req: Request, res: Response) => {
       typeof error === "object" &&
       "code" in error
     ) {
-      // Course does not exist
       if (error.code === "P2025") {
         res.status(404).json({
           error: "Course not found",
@@ -75,7 +110,6 @@ export const updateCourse = async (req: Request, res: Response) => {
         return;
       }
 
-      // Course code already exists
       if (error.code === "P2002") {
         res.status(409).json({
           error: "A course with this code already exists",
@@ -88,15 +122,21 @@ export const updateCourse = async (req: Request, res: Response) => {
   }
 };
 
-// Delete a course
+// Delete a course belonging to the authenticated user
 export const deleteCourse = async (req: Request, res: Response) => {
   try {
+    const { userId } = getAuth(req);
+
+    if (!userId) {
+      res.status(401).json({ error: "Unauthorized" });
+      return;
+    }
+
     const id = Number(req.params.id);
 
-    await courseService.deleteCourse(id);
+    await courseService.deleteCourse(id, userId);
     res.status(204).send();
   } catch (error: unknown) {
-    // Prisma P2025 means the course does not exist
     if (
       error !== null &&
       typeof error === "object" &&

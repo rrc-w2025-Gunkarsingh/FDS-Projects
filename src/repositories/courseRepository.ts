@@ -1,10 +1,17 @@
+
 import type { Course } from "../types/course";
 
 const API_URL = "http://localhost:5000/api/courses";
 
 // Get all courses
-const getAllCourses = async (): Promise<Course[]> => {
-  const response = await fetch(API_URL);
+const getAllCourses = async (
+  token: string
+): Promise<Course[]> => {
+  const response = await fetch(API_URL, {
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  });
 
   if (!response.ok) {
     throw new Error("Could not load courses");
@@ -15,9 +22,14 @@ const getAllCourses = async (): Promise<Course[]> => {
 
 // Get one course
 const getCourseById = async (
-  id: number
+  id: number,
+  token: string
 ): Promise<Course | undefined> => {
-  const response = await fetch(`${API_URL}/${id}`);
+  const response = await fetch(`${API_URL}/${id}`, {
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  });
 
   if (response.status === 404) {
     return undefined;
@@ -31,11 +43,15 @@ const getCourseById = async (
 };
 
 // Add a course
-const addCourse = async (course: Course): Promise<Course> => {
+const addCourse = async (
+  course: Course,
+  token: string
+): Promise<Course> => {
   const response = await fetch(API_URL, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
+      Authorization: `Bearer ${token}`,
     },
     body: JSON.stringify({
       code: course.code,
@@ -53,12 +69,14 @@ const addCourse = async (course: Course): Promise<Course> => {
 // Update a course
 const updateCourse = async (
   id: number,
-  updatedCourse: Course
+  updatedCourse: Course,
+  token: string
 ): Promise<Course> => {
   const response = await fetch(`${API_URL}/${id}`, {
     method: "PUT",
     headers: {
       "Content-Type": "application/json",
+      Authorization: `Bearer ${token}`,
     },
     body: JSON.stringify({
       code: updatedCourse.code,
@@ -74,9 +92,15 @@ const updateCourse = async (
 };
 
 // Delete a course
-const deleteCourse = async (id: number): Promise<void> => {
+const deleteCourse = async (
+  id: number,
+  token: string
+): Promise<void> => {
   const response = await fetch(`${API_URL}/${id}`, {
     method: "DELETE",
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
   });
 
   if (!response.ok) {

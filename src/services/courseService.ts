@@ -1,22 +1,27 @@
+
 import type { Course } from "../types/course";
 import { courseRepository } from "../repositories/courseRepository";
 
 // Get all courses
-const getAllCourses = async (): Promise<Course[]> => {
-  return await courseRepository.getAllCourses();
+const getAllCourses = async (
+  token: string
+): Promise<Course[]> => {
+  return await courseRepository.getAllCourses(token);
 };
 
 // Get one course
 const getCourseById = async (
-  id: number
+  id: number,
+  token: string
 ): Promise<Course | undefined> => {
-  return await courseRepository.getCourseById(id);
+  return await courseRepository.getCourseById(id, token);
 };
 
 // Add a course
 const addCourse = async (
   code: string,
-  name: string
+  name: string,
+  token: string
 ): Promise<Course> => {
   // Check if the fields are empty
   if (!code.trim() || !name.trim()) {
@@ -24,7 +29,7 @@ const addCourse = async (
   }
 
   // Check if the course already exists
-  const courses = await courseRepository.getAllCourses();
+  const courses = await courseRepository.getAllCourses(token);
 
   const existingCourse = courses.find(
     (course) =>
@@ -42,26 +47,30 @@ const addCourse = async (
     name: name.trim(),
   };
 
-  return await courseRepository.addCourse(newCourse);
+  return await courseRepository.addCourse(newCourse, token);
 };
 
 // Update a course
 const updateCourse = async (
   id: number,
   code: string,
-  name: string
+  name: string,
+  token: string
 ): Promise<Course> => {
   if (!code.trim() || !name.trim()) {
     throw new Error("Course code and name are required");
   }
 
-  const existingCourse = await courseRepository.getCourseById(id);
+  const existingCourse = await courseRepository.getCourseById(
+    id,
+    token
+  );
 
   if (!existingCourse) {
     throw new Error("Course not found");
   }
 
-  const courses = await courseRepository.getAllCourses();
+  const courses = await courseRepository.getAllCourses(token);
 
   const duplicateCourse = courses.find(
     (course) =>
@@ -73,16 +82,23 @@ const updateCourse = async (
     throw new Error("This course already exists");
   }
 
-  return await courseRepository.updateCourse(id, {
+  return await courseRepository.updateCourse(
     id,
-    code: code.trim(),
-    name: name.trim(),
-  });
+    {
+      id,
+      code: code.trim(),
+      name: name.trim(),
+    },
+    token
+  );
 };
 
 // Delete a course
-const deleteCourse = async (id: number): Promise<void> => {
-  await courseRepository.deleteCourse(id);
+const deleteCourse = async (
+  id: number,
+  token: string
+): Promise<void> => {
+  await courseRepository.deleteCourse(id, token);
 };
 
 // Export the service methods
