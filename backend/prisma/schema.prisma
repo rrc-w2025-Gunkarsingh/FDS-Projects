@@ -21,6 +21,7 @@ model User {
   id      Int      @id @default(autoincrement())
   clerkId String   @unique
   courses Course[]
+  goals   Goal[]
 }
 
 model Assignment {
@@ -30,6 +31,17 @@ model Assignment {
   dueDate   DateTime
   completed Boolean  @default(false)
   userId    String?
+
+  @@index([userId])
+}
+
+model Goal {
+  id        Int     @id @default(autoincrement())
+  category  String
+  title     String
+  completed Boolean @default(false)
+  userId    Int
+  user      User    @relation(fields: [userId], references: [id])
 
   @@index([userId])
 }

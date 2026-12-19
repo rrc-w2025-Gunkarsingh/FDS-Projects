@@ -1,22 +1,22 @@
-
 import "dotenv/config";
 import express from "express";
 import cors from "cors";
 import { clerkMiddleware } from "@clerk/express";
+
 import courseRoutes from "./routes/courseRoutes.js";
 import assignmentRoutes from "./routes/assignmentRoutes";
+import goalRoutes from "./routes/goalRoutes";
 
 const app = express();
 const PORT = 5000;
 
-// Allow requests from our React frontend
+// Allow requests from React frontend
 app.use(
   cors({
     origin: "http://localhost:5173",
   })
 );
 
-// Allow JSON data
 app.use(express.json());
 
 // Clerk authentication middleware
@@ -36,10 +36,10 @@ app.get("/api/health", (_req, res) => {
   });
 });
 
-// Course API routes
+// API routes
 app.use("/api/courses", courseRoutes);
 app.use("/api/assignments", assignmentRoutes);
-
+app.use("/api/goals", goalRoutes);
 
 // Start backend server
 app.listen(PORT, () => {
