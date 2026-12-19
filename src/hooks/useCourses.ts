@@ -1,55 +1,131 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
+import { useAuth } from "@clerk/react";
 import type { Course } from "../types/course";
 import { courseService } from "../services/courseService";
 
 export function useCourses() {
+  const { getToken, isSignedIn, isLoaded, userId } = useAuth();
+
   const [courses, setCourses] = useState<Course[]>([]);
   const [error, setError] = useState("");
+  const [loading, setLoading] = useState(true);
 
-  // Load courses when the component opens
-  const loadCourses = () => {
-    setCourses(courseService.getAllCourses());
-  };
+  // Retrieve the authenticated session token
+  const requireToken = useCallback(async () => {
+    const token = await getToken();
 
+    if (!token) {
+      throw new Error("Please sign in to manage courses");
+    }
+
+    return token;
+  }, [getToken]);
+
+  // Load courses from the backend
+  const loadCourses = useCallback(async () => {
+    if (!isLoaded) return;
+
+    if (!isSignedIn) {
+      setCourses([]);
+      setError("");
+      setLoading(false);
+      return;
+    }
+
+    try {
+      setLoading(true);
+      setError("");
+
+      const token = await requireToken();
+      const data = await courseService.getAllCourses(token);
+
+      setCourses(data);
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : "Could not load courses"
+      );
+    } finally {
+      setLoading(false);
+    }
+  }, [isLoaded, isSignedIn, requireToken]);
+
+  // Reload courses when authentication changes
   useEffect(() => {
-    loadCourses();
-  }, []);
+    setCourses([]);
+    void loadCourses();
+  }, [loadCourses, userId]);
 
   // Add a course
-  const addCourse = (code: string, name: string) => {
+  const addCourse = async (code: string, name: string) => {
     try {
-      courseService.addCourse(code, name);
-      loadCourses();
       setError("");
+
+      const token = await requireToken();
+
+      await courseService.addCourse(code, name, token);
+      await loadCourses();
+
+      return true;
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Something went wrong");
+      setError(
+        err instanceof Error ? err.message : "Could not add course"
+      );
+      return false;
     }
   };
 
   // Remove a course
-  const removeCourse = (id: number) => {
-    courseService.deleteCourse(id);
-    loadCourses();
-  };
-
-  // Update a course
-  const updateCourse = (id: number, code: string, name: string) => {
+  const removeCourse = async (id: number) => {
     try {
-      courseService.updateCourse(id, code, name);
-      loadCourses();
       setError("");
+
+      const token = await requireToken();
+
+      await courseService.deleteCourse(id, token);
+      await loadCourses();
+
+      return true;
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Something went wrong");
+      setError(
+        err instanceof Error ? err.message : "Could not delete course"
+      );
+      return false;
     }
   };
 
-  // Return the values that components can use
+  // Update a course
+  const updateCourse = async (
+    id: number,
+    code: string,
+    name: string
+  ) => {
+    try {
+      setError("");
+
+      const token = await requireToken();
+
+      await courseService.updateCourse(id, code, name, token);
+      await loadCourses();
+
+      return true;
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : "Could not update course"
+      );
+      return false;
+    }
+  };
+
+  // Return values that components can use
   return {
-    courses,       // List of courses to display
-    error,         // Error message to display
-    loadCourses,   // Reload courses
-    addCourse,     // Add a new course
-    removeCourse,  // Remove a course by ID
-    updateCourse,  // Update an existing course
+    courses,
+    error,
+    loading,
+    loadCourses,
+    addCourse,
+    removeCourse,
+    updateCourse,
+    isSignedIn,
+    isLoaded,
   };
 }
